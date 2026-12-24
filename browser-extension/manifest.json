@@ -1,17 +1,29 @@
 {
   "manifest_version": 3,
   "name": "FOCUSFORGE — Social Focus Filter",
-  "version": "0.1.0",
-  "description": "Hide selected Instagram and YouTube distractions while keeping useful areas available.",
-  "host_permissions": ["https://www.instagram.com/*", "https://instagram.com/*", "https://www.youtube.com/*", "https://youtube.com/*"],
+  "version": "0.2.0",
+  "description": "Hide Instagram Feed, Explore, Reels and YouTube Shorts while keeping DMs, Stories and regular videos available.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://www.instagram.com/*",
+    "https://instagram.com/*",
+    "https://www.youtube.com/*",
+    "https://youtube.com/*"
+  ],
   "content_scripts": [
     {
-      "matches": ["https://www.instagram.com/*", "https://instagram.com/*", "https://www.youtube.com/*", "https://youtube.com/*"],
+      "matches": [
+        "https://www.instagram.com/*",
+        "https://instagram.com/*",
+        "https://www.youtube.com/*",
+        "https://youtube.com/*"
+      ],
       "js": ["src/content.js"],
       "run_at": "document_start"
     }
   ],
   "action": {
-    "default_title": "FOCUSFORGE"
+    "default_title": "FOCUSFORGE",
+    "default_popup": "src/popup.html"
   }
 }

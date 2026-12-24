@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FOCUSFORGE</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">F</div>
+        <div>
+          <div class="title">FOCUSFORGE</div>
+          <div class="subtitle">Local social focus filter</div>
+        </div>
+      </div>
+      <label class="switch" title="Master Shield">
+        <input type="checkbox" id="masterEnabled" />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="group">
+      <div class="group-label">Instagram (Keep DMs &amp; Stories)</div>
+      <label class="row">
+        <span>Hide Home Feed posts</span>
+        <span class="switch small">
+          <input type="checkbox" id="igHideHomeFeed" />
+          <span class="slider"></span>
+        </span>
+      </label>
+      <label class="row">
+        <span>Block Explore page</span>
+        <span class="switch small">
+          <input type="checkbox" id="igBlockExplore" />
+          <span class="slider"></span>
+        </span>
+      </label>
+      <label class="row">
+        <span>Block Reels tab &amp; links</span>
+        <span class="switch small">
+          <input type="checkbox" id="igBlockReels" />
+          <span class="slider"></span>
+        </span>
+      </label>
+    </section>
+
+    <section class="group">
+      <div class="group-label">YouTube (Keep Standard Videos)</div>
+      <label class="row">
+        <span>Hide Shorts shelves &amp; links</span>
+        <span class="switch small">
+          <input type="checkbox" id="ytHideShorts" />
+          <span class="slider"></span>
+        </span>
+      </label>
+      <label class="row">
+        <span>Redirect /shorts/ to /watch</span>
+        <span class="switch small">
+          <input type="checkbox" id="ytRedirectShorts" />
+          <span class="slider"></span>
+        </span>
+      </label>
+    </section>
+
+    <footer class="footer">
+      <span id="statusText">Saved locally · Zero tracking</span>
+    </footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

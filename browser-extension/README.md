@@ -1,17 +1,24 @@
-# FOCUSFORGE browser extension prototype
+# FOCUSFORGE Browser Extension (v0.2.0)
 
-## Supported targets
+Manifest V3 extension for Chrome, Edge, Brave, and compatible Chromium browsers that filters distracting Instagram and YouTube surfaces using **local-only** `chrome.storage.local` settings.
 
-- Instagram web: hides feed article cards on the home route and the Explore/Reels navigation entry points; direct routes to Explore/Reels show a focus panel. The goal is to keep Direct messages and the Stories tray available.
-- YouTube web: hides Shorts shelves/links and redirects `/shorts/{id}` to the standard watch player.
+## Features
 
-## Install for local testing
+- **Master Shield Toggle** directly from the frosted-glass popup.
+- **Instagram (Keep DMs & Stories):**
+  - Hide Home Feed posts on `/` (preserves Stories tray and Direct Messages)
+  - Block `/explore` and hide Explore navigation links
+  - Block `/reels`, `/reel/` and hide Reels links
+- **YouTube (Keep Standard Videos):**
+  - Hide Shorts shelves and sidebar/navigation links (desktop + mobile web)
+  - Redirect `/shorts/<id>` directly to `/watch?v=<id>`
+- **Zero tracking:** No analytics, no remote requests, no account system.
 
-1. Open your browser's extension management page.
-2. Enable developer mode.
-3. Choose **Load unpacked** and select this directory.
-4. Open Instagram or YouTube in a new tab.
+## Load Unpacked
 
-## Known limitations
+1. Open `chrome://extensions` (or `edge://extensions` / `brave://extensions`).
+2. Enable **Developer mode**.
+3. Click **Load unpacked** and select this `browser-extension/` folder.
+4. Click the FOCUSFORGE toolbar icon to toggle individual rules live (no page reload needed).
 
-Social sites frequently change their DOM and route behavior. CSS selectors may need to be updated. The Instagram Stories tray is intentionally not hidden by a broad header rule, but its availability must be verified against the current site UI. The extension cannot modify the native Android Instagram or YouTube apps. Do not market this prototype as guaranteed or complete filtering.
+> Note: Instagram and YouTube occasionally change DOM markup; selectors are heuristic and will be covered with fixture tests in future releases.

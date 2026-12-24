@@ -19,3 +19,15 @@ jobs:
         with:
           node-version: 22
       - run: cd desktop && npm install && npm run build
+
+  browser-extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check browser-extension/src/content.js
+          node --check browser-extension/src/popup.js
+          node -e "const m=JSON.parse(require('fs').readFileSync('browser-extension/manifest.json','utf8')); const fs=require('fs'); if(!fs.existsSync('browser-extension/'+m.action.default_popup)) process.exit(1);"

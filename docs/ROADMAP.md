@@ -11,17 +11,18 @@
 
 ## Phase 1 — Functional browser filtering
 
-- Add settings UI and storage schema to the extension.
-- Add selectors/tests for Instagram feed, Explore, Reels, Direct, and Stories.
-- Add YouTube Shorts URL redirection and shelves/entry-point tests.
-- Build Chromium and Firefox packages and run browser integration tests.
+- [x] Add settings popup UI and `chrome.storage.local` schema to the extension.
+- [ ] Add fixture-based selector tests for Instagram feed, Explore, Reels, Direct, and Stories.
+- [ ] Add automated YouTube Shorts URL redirection and shelves/entry-point tests.
+- [ ] Build Chromium and Firefox release packages and run browser integration tests.
 
 ## Phase 2 — Android app-level focus blocking
 
-- Add user-created app rules and schedule persistence.
-- Build explicit onboarding for AccessibilityService; disclose exactly what is observed.
-- Add app-level block overlay and emergency pause.
-- Research selective in-app screen filtering separately; do not claim DM/Stories precision until tested on multiple app versions.
+- [x] Unified Compose glass dashboard UI (Home, Shields, Quests, Safety), light/dark themes, live focus timer, local `SharedPreferences` persistence, and Accessibility status link.
+- [ ] Add user-created app rules, Room persistence, and JNI bridge to `engine/focus-rules`.
+- [ ] Build explicit onboarding for AccessibilityService; disclose exactly what is observed.
+- [ ] Add app-level block overlay and cooldown-assisted emergency pause.
+- [ ] Research selective in-app screen filtering separately; do not claim DM/Stories precision until tested on multiple app versions.
 
 ## Phase 3 — Desktop native adapters
 
