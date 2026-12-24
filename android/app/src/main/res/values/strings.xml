@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">FOCUSFORGE</string>
+    <string name="accessibility_service_description">Optional app-focus observer. It only receives foreground app package transitions and does not read screen text or capture screenshots.</string>
+</resources>

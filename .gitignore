@@ -1,0 +1,19 @@
+# Rust
+/target
+**/target
+
+# Node / Tauri
+node_modules/
+dist/
+.desktop-cache/
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
