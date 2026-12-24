@@ -4,12 +4,17 @@ on:
   pull_request:
 
 jobs:
-  rust-core:
-    runs-on: ubuntu-latest
+  rust-core-and-cli:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test --manifest-path engine/focus-rules/Cargo.toml
+      - run: cargo build --release --manifest-path engine/focus-rules/Cargo.toml --bin focusforge-cli
 
   desktop-frontend:
     runs-on: ubuntu-latest
@@ -18,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: cd desktop && npm install && npm run build
+      - run: cd desktop && npm ci && npm run build
 
   browser-extension:
     runs-on: ubuntu-latest
@@ -28,6 +33,15 @@ jobs:
         with:
           node-version: 22
       - run: |
+          node --check browser-extension/src/rules.js
           node --check browser-extension/src/content.js
           node --check browser-extension/src/popup.js
-          node -e "const m=JSON.parse(require('fs').readFileSync('browser-extension/manifest.json','utf8')); const fs=require('fs'); if(!fs.existsSync('browser-extension/'+m.action.default_popup)) process.exit(1);"
+          node --test browser-extension/tests/rules.test.mjs
+          node scripts/package-extension.mjs
+          node -e "const fs=require('fs'); for (const p of ['dist-packages/focusforge-chromium/manifest.json','dist-packages/focusforge-firefox/manifest.json']) JSON.parse(fs.readFileSync(p,'utf8'));"
+
+  unix-adapter-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n adapters/unix/focusforge-hosts.sh

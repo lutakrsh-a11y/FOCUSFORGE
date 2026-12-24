@@ -3,20 +3,14 @@
 
   const STYLE_ID = "focusforge-style-v2";
   const BLOCK_ID = "focusforge-block-screen";
-  const isInstagram = location.hostname.endsWith("instagram.com");
-  const isYouTube = location.hostname.endsWith("youtube.com");
+  const rulesApi = globalThis.FocusForgeRules;
+  if (!rulesApi) return;
+
+  const isInstagram = location.hostname === "instagram.com" || location.hostname.endsWith(".instagram.com");
+  const isYouTube = location.hostname === "youtube.com" || location.hostname.endsWith(".youtube.com");
   if (!isInstagram && !isYouTube) return;
 
-  const DEFAULTS = {
-    masterEnabled: true,
-    igHideHomeFeed: true,
-    igBlockExplore: true,
-    igBlockReels: true,
-    ytHideShorts: true,
-    ytRedirectShorts: true,
-  };
-
-  let settings = { ...DEFAULTS };
+  let settings = { ...rulesApi.DEFAULTS };
 
   function buildCss() {
     if (!settings.masterEnabled) return "";
@@ -64,9 +58,7 @@
       style.id = STYLE_ID;
       (document.head || document.documentElement).appendChild(style);
     }
-    if (style.textContent !== nextCss) {
-      style.textContent = nextCss;
-    }
+    if (style.textContent !== nextCss) style.textContent = nextCss;
   }
 
   function ensureBlockScreen(message) {
@@ -116,46 +108,38 @@
     const body = document.body;
     if (!body) return;
 
-    if (!settings.masterEnabled) {
-      body.removeAttribute("data-focusforge");
-      removeBlockScreen();
+    const decision = rulesApi.classifyRoute(location.hostname, location.pathname, settings);
+
+    if (decision.action === "redirect" && decision.redirectTo) {
+      location.replace(decision.redirectTo);
       return;
     }
 
-    if (isInstagram) {
-      const path = location.pathname;
-      const blockedExplore = settings.igBlockExplore && path.startsWith("/explore");
-      const blockedReels = settings.igBlockReels && (path.startsWith("/reels") || path.startsWith("/reel/"));
-      if (blockedExplore || blockedReels) {
-        body.setAttribute("data-focusforge", "blocked");
-        ensureBlockScreen("Explore and Reels are paused. Direct messages and Stories remain available.");
-      } else {
-        removeBlockScreen();
-        if (settings.igHideHomeFeed && (path === "/" || path === "")) {
-          body.setAttribute("data-focusforge", "home");
-        } else {
-          body.removeAttribute("data-focusforge");
-        }
-      }
+    if (decision.action === "block") {
+      body.setAttribute("data-focusforge", "blocked");
+      ensureBlockScreen(decision.message || "Paused by your FOCUSFORGE rules.");
+      return;
     }
 
-    if (isYouTube && settings.ytRedirectShorts && location.pathname.startsWith("/shorts/")) {
-      const videoId = location.pathname.split("/")[2];
-      if (videoId) location.replace(`/watch?v=${encodeURIComponent(videoId)}`);
+    removeBlockScreen();
+    if (decision.mode && decision.mode !== "none" && decision.mode !== "preserve") {
+      body.setAttribute("data-focusforge", decision.mode);
+    } else {
+      body.removeAttribute("data-focusforge");
     }
   }
 
   function start() {
     const storageApi = typeof chrome !== "undefined" && chrome.storage?.local;
     if (storageApi) {
-      chrome.storage.local.get(DEFAULTS, (stored) => {
-        settings = { ...DEFAULTS, ...stored };
+      chrome.storage.local.get(rulesApi.DEFAULTS, (stored) => {
+        settings = { ...rulesApi.DEFAULTS, ...stored };
         applyRules();
       });
       chrome.storage.onChanged.addListener((changes, area) => {
         if (area !== "local") return;
         Object.keys(changes).forEach((k) => {
-          if (k in DEFAULTS) settings[k] = changes[k].newValue;
+          if (k in rulesApi.DEFAULTS) settings[k] = changes[k].newValue;
         });
         applyRules();
       });

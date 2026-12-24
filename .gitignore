@@ -5,6 +5,7 @@
 # Node / Tauri
 node_modules/
 dist/
+dist-packages/
 .desktop-cache/
 
 # Android / Gradle

@@ -12,6 +12,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".BlockedActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop" />
         <service
             android:name=".service.ForegroundAppAccessibilityService"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.focusforge.android.data.FocusStateStore
 import app.focusforge.android.data.FocusUiState
+import app.focusforge.android.policy.PolicyEvaluator
 import app.focusforge.android.service.ForegroundAppAccessibilityService
 import app.focusforge.android.ui.components.FocusProgressRing
 import app.focusforge.android.ui.components.GlassCard
@@ -217,11 +218,49 @@ private fun FocusForgeApp(
                                 icon = Icons.Rounded.Apps,
                                 tint = Color(0xFF10B981),
                                 title = "App Shield",
-                                subtitle = "Scheduled focus locks for distracting apps (reversible).",
-                                statusBadge = if (uiState.appShield) "Policy ON · Adapter planned" else "Off",
+                                subtitle = "Pause selected apps during an active focus session (requires Observer ON).",
+                                statusBadge = if (uiState.appShield) "LIVE · ${uiState.blockedPackages.size} apps selected" else "Off",
                                 checked = uiState.appShield,
                                 onCheckedChange = { onUpdate(uiState.copy(appShield = it)) },
                             )
+                        }
+                        item {
+                            GlassCard {
+                                Text(
+                                    text = "Apps Paused During Focus Session",
+                                    color = p.inkPrimary,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = "System Settings, Package Installer, Dialer, and FOCUSFORGE are always protected.",
+                                    color = p.inkSecondary,
+                                    fontSize = 11.sp,
+                                )
+                                Spacer(Modifier.height(10.dp))
+                                PolicyEvaluator.DEFAULT_DISTRACTING_APPS.chunked(2).forEach { pair ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        pair.forEach { app ->
+                                            val selected = uiState.blockedPackages.contains(app.packageName)
+                                            FilterChip(
+                                                selected = selected,
+                                                onClick = {
+                                                    val next = uiState.blockedPackages.toMutableSet()
+                                                    if (selected) next.remove(app.packageName) else next.add(app.packageName)
+                                                    onUpdate(uiState.copy(blockedPackages = next))
+                                                },
+                                                label = { Text(app.label, fontSize = 12.sp) },
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                        }
+                                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                                    }
+                                }
+                            }
                         }
                         item {
                             GlassCard {
@@ -233,7 +272,7 @@ private fun FocusForgeApp(
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Text(
-                                    text = "These toggles persist locally in SharedPreferences. Native Android in-app blocking adapters are modular roadmap items and are not faked here. For desktop browsers, load browser-extension/ now.",
+                                    text = "App Shield enforcement runs via ForegroundAppAccessibilityService + BlockedActivity when enabled in Settings. Selective in-app IG/YT surface filtering uses the browser extension on web; native app-internal filtering remains experimental.",
                                     color = p.inkSecondary,
                                     fontSize = 12.sp,
                                     lineHeight = 17.sp,

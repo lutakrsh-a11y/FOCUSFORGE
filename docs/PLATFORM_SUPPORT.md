@@ -1,22 +1,12 @@
-# Platform support matrix
+# Platform Support & Verification Matrix
 
-Legend: **Scaffold** means source shell exists; **Prototype** means limited local behavior exists; **Planned** means no production adapter is included yet.
-
-| Capability | Android | macOS | Windows | Linux | Browser extension |
-|---|---|---|---|---|---|
-| Dashboard shell | Scaffold | Scaffold | Scaffold | Scaffold | N/A |
-| Shared schedule evaluation | Rust core | Rust core | Rust core | Rust core | Planned bridge |
-| Whole-app focus rules | Planned | Planned | Planned | Planned | N/A |
-| Instagram web Feed/Explore/Reels filtering | Browser-based route only when using supported browser on Android is not guaranteed | Prototype | Prototype | Prototype | Prototype |
-| Instagram Direct/messages kept available | Web extension target | Web extension target | Web extension target | Web extension target | Prototype |
-| Instagram Stories kept available | Selector-sensitive | Selector-sensitive | Selector-sensitive | Selector-sensitive | Prototype; validate per site update |
-| YouTube Shorts filtering | Planned native/browser route | Prototype | Prototype | Prototype | Prototype |
-| System-wide domain filtering | Planned local VPN/DNS | Planned Network Extension | Planned WFP/DNS | Planned nftables/DNS | N/A |
-| Emergency exit / remove blocker | Required | Required | Required | Required | Browser extension can be disabled by user |
-
-## Reality checks
-
-- Selective parts of Instagram/YouTube are web-page features. A DNS filter sees domains, not the UI route or page component.
-- A native Android blocker can detect the foreground app without reading its content. Distinguishing a DM screen from a Reels screen needs additional, user-consented accessibility inspection or a separate browser experience.
-- macOS and Windows system-level enforcement is not equivalent to a browser extension and should be delivered as independently reviewable modules.
-- No platform should be described as fully supported until tests cover current OS/browser versions and uninstall/recovery paths.
+| Component | Status | Automated Verification | Remaining Real-Device / Signing Work |
+|---|---|---|---|
+| Shared Rust Engine (`engine/focus-rules`) | Implemented (`v0.2.0`) | Unit tests & release CLI build across **Linux, macOS, Windows** in GitHub Actions | Optional JNI bindings for direct Android Rust execution |
+| Cross-Platform CLI (`focusforge-cli`) | Implemented | Tested `init-policy`, `validate`, `eval-url`, `eval-app`, `export-hosts`, `export-dnsmasq` | Optional signed binary releases |
+| Browser Extension (`browser-extension/`) | Implemented (`v0.2.1`) | Syntax checks, Node unit tests (`rules.test.mjs`), Chromium & Firefox MV3 packaging | Periodic live-site selector testing when IG/YT change markup |
+| Desktop Dashboard (`desktop/`) | Implemented | TypeScript check + Vite production build | Signed Tauri installers (Apple Developer / Windows Authenticode) |
+| Tauri Backend Commands (`desktop/src-tauri/`) | Implemented | Wired directly to `focus-rules` crate | Full native Tauri bundle test per OS |
+| Android App (`android/`) | Implemented (dashboard + app-level Accessibility blocking + `BlockedActivity` + Kotlin `PolicyEvaluator`) | Syntax balance verified locally | JDK 17 + Android Studio Gradle APK build & physical-device testing (DM/Stories compatibility inside IG app) |
+| macOS / Linux Domain Filter (`adapters/unix/`) | Implemented | `bash -n` syntax check + backup/marker-scoped design | Optional Apple Network Extension / Linux nftables daemon |
+| Windows Domain Filter (`adapters/windows/`) | Implemented | Reversible PowerShell script with backup/marker scoping | Optional signed Windows Filtering Platform (WFP) service |
