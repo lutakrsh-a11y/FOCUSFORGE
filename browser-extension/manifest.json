@@ -1,8 +1,13 @@
 {
   "manifest_version": 3,
   "name": "FOCUSFORGE — Social Focus Filter",
-  "version": "0.2.1",
-  "description": "Hide Instagram Feed, Explore, Reels and YouTube Shorts while keeping DMs, Stories and regular videos available.",
+  "version": "0.2.2",
+  "description": "Hide Instagram Feed, Explore, Reels and YouTube Shorts while keeping DMs, Stories, search, subscriptions and playlists available.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "permissions": ["storage"],
   "host_permissions": [
     "https://www.instagram.com/*",
@@ -24,6 +29,11 @@
   ],
   "action": {
     "default_title": "FOCUSFORGE",
-    "default_popup": "src/popup.html"
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   }
 }

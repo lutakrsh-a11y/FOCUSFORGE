@@ -1,7 +1,7 @@
 [package]
 name = "focusforge-desktop"
-version = "0.1.0"
-description = "FOCUSFORGE desktop shell"
+version = "0.2.0"
+description = "FOCUSFORGE desktop application"
 authors = ["FOCUSFORGE contributors"]
 edition = "2021"
 

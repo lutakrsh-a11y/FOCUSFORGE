@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -18,12 +19,29 @@ function copyDir(src, dest) {
   }
 }
 
-// Chromium unpacked package
+function zipFolder(folderDir, zipPath) {
+  fs.rmSync(zipPath, { force: true });
+  if (process.platform === "win32") {
+    execFileSync(
+      "powershell",
+      ["-NoProfile", "-Command", `Compress-Archive -Path '${folderDir}\\*' -DestinationPath '${zipPath}' -Force`],
+      { stdio: "inherit" }
+    );
+  } else {
+    execFileSync("zip", ["-r", "-q", zipPath, "."], { cwd: folderDir, stdio: "inherit" });
+  }
+}
+
+fs.mkdirSync(outDir, { recursive: true });
+
+// Chromium package
 const chromiumDir = path.join(outDir, "focusforge-chromium");
 fs.rmSync(chromiumDir, { recursive: true, force: true });
 copyDir(extDir, chromiumDir);
+const chromiumZip = path.join(outDir, "focusforge-chromium.zip");
+zipFolder(chromiumDir, chromiumZip);
 
-// Firefox MV3 package (adds browser_specific_settings.gecko)
+// Firefox MV3 package
 const firefoxDir = path.join(outDir, "focusforge-firefox");
 fs.rmSync(firefoxDir, { recursive: true, force: true });
 copyDir(extDir, firefoxDir);
@@ -37,5 +55,7 @@ const ffManifest = {
   },
 };
 fs.writeFileSync(path.join(firefoxDir, "manifest.json"), JSON.stringify(ffManifest, null, 2) + "\n");
+const firefoxZip = path.join(outDir, "focusforge-firefox.zip");
+zipFolder(firefoxDir, firefoxZip);
 
-console.log(`Packaged Chromium & Firefox builds in ${outDir}`);
+console.log(`Packaged Chromium & Firefox folders + ZIP archives in ${outDir}`);

@@ -5,10 +5,11 @@ import test from "node:test";
 const require = createRequire(import.meta.url);
 const { classifyRoute } = require("../src/rules.js");
 
-test("Instagram Direct messages and Stories are always preserved", () => {
+test("Instagram Direct messages, Stories, notifications, and profiles are preserved", () => {
   assert.equal(classifyRoute("www.instagram.com", "/direct/inbox/").action, "allow");
   assert.equal(classifyRoute("www.instagram.com", "/direct/t/12345").action, "allow");
   assert.equal(classifyRoute("www.instagram.com", "/stories/friend/987/").action, "allow");
+  assert.equal(classifyRoute("www.instagram.com", "/someuser/").action, "allow");
 });
 
 test("Instagram Home hides feed posts while preserving stories tray", () => {
@@ -29,10 +30,12 @@ test("YouTube Shorts redirects to standard watch player", () => {
   assert.equal(res.redirectTo, "/watch?v=dQw4w9WgXcQ");
 });
 
-test("YouTube standard watch page stays allowed", () => {
-  const res = classifyRoute("www.youtube.com", "/watch");
-  assert.equal(res.action, "filter");
-  assert.equal(res.redirectTo, null);
+test("YouTube watch, search, subscriptions, and playlists remain accessible", () => {
+  for (const path of ["/watch", "/results", "/feed/subscriptions", "/playlist"]) {
+    const res = classifyRoute("www.youtube.com", path);
+    assert.notEqual(res.action, "block");
+    assert.equal(res.redirectTo, null);
+  }
 });
 
 test("Master toggle off allows all routes", () => {
